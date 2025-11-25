@@ -1,11 +1,9 @@
 name: PR Check
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-
+  - pull_request
 jobs:
-  check:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
