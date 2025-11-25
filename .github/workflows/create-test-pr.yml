@@ -1,0 +1,47 @@
+name: Create Test PR
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch_name:
+        description: 'Branch name for the test PR'
+        required: false
+        default: 'test-pr-branch'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  create-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create branch and commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          BRANCH_NAME="${{ inputs.branch_name }}-$(date +%s)"
+          git checkout -b "$BRANCH_NAME"
+
+          # Create a test file to have something to commit
+          echo "Test change at $(date)" >> test-file.txt
+
+          git add test-file.txt
+          git commit -m "Test commit for PR check testing"
+          git push origin "$BRANCH_NAME"
+
+          echo "BRANCH_NAME=$BRANCH_NAME" >> $GITHUB_ENV
+
+      - name: Create Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr create \
+            --title "Test PR - Check pending status" \
+            --body "This PR was created to test pending check behavior." \
+            --base main \
+            --head "$BRANCH_NAME"

@@ -1,0 +1,19 @@
+name: PR Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run check
+        run: |
+          echo "Running PR check..."
+          echo "This check will show as pending until it completes."
+          sleep 10
+          echo "Check completed!"
